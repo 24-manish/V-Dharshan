@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Briefcase } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 
 const navLinks = [
   { name: 'Home', href: '#home' },
@@ -8,7 +8,6 @@ const navLinks = [
   { name: 'Services', href: '#services' },
   { name: 'Experience', href: '#experience' },
   { name: 'Skills', href: '#skills' },
-  { name: 'Contact', href: '#contact' },
 ]
 
 export default function Navbar({ activeSection }) {
@@ -16,80 +15,115 @@ export default function Navbar({ activeSection }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-    }
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 60)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   const handleNavClick = (e, href) => {
     e.preventDefault()
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
     setIsMobileMenuOpen(false)
   }
 
   return (
     <>
       <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-lg'
-            : 'bg-transparent'
+            ? 'py-3'
+            : 'py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
+        {/* Background */}
+        <div
+          className={`absolute inset-0 transition-all duration-500 ${
+            isScrolled
+              ? 'opacity-100'
+              : 'opacity-0'
+          }`}
+          style={{
+            background: 'rgba(10, 15, 30, 0.85)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            borderBottom: '1px solid rgba(255,255,255,0.06)',
+          }}
+        />
+
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
             {/* Logo */}
             <motion.a
               href="#home"
               onClick={(e) => handleNavClick(e, '#home')}
-              className="flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-3 group"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
             >
-              <div className={`p-2 rounded-lg ${isScrolled ? 'bg-accent' : 'bg-white/20'}`}>
-                <Briefcase className={`w-6 h-6 ${isScrolled ? 'text-white' : 'text-accent'}`} />
+              {/* Monogram */}
+              <div
+                className="relative w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-white overflow-hidden"
+                style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)' }}
+              >
+                <span className="relative z-10">DV</span>
+                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
-              <span className={`text-xl font-bold ${isScrolled ? 'text-primary' : 'text-white'}`}>
-                Dharshan V
-              </span>
+              <div className="flex flex-col">
+                <span className="text-base font-bold text-white leading-none">Dharshan V</span>
+                <span className="text-[10px] font-medium text-indigo-400 tracking-widest uppercase leading-none mt-0.5">CA Final</span>
+              </div>
             </motion.a>
 
-            {/* Desktop Navigation */}
+            {/* Desktop nav */}
             <div className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                    activeSection === link.href.replace('#', '')
-                      ? 'text-accent bg-accent/10'
-                      : isScrolled
-                      ? 'text-text-secondary hover:text-primary hover:bg-gray-100'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  {link.name}
-                </a>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.href.replace('#', '')
+                return (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                      isActive
+                        ? 'text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="nav-pill"
+                        className="absolute inset-0 rounded-lg"
+                        style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }}
+                        transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.name}</span>
+                  </a>
+                )
+              })}
+              <motion.a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, '#contact')}
+                className="ml-4 btn-primary text-sm px-5 py-2.5"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                Contact Me
+              </motion.a>
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
+            {/* Mobile toggle */}
+            <motion.button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`lg:hidden p-2 rounded-lg ${isScrolled ? 'text-primary' : 'text-white'}`}
+              className="lg:hidden p-2.5 rounded-xl text-slate-300 hover:text-white transition-colors"
+              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
+              whileTap={{ scale: 0.9 }}
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </motion.button>
           </div>
         </div>
       </motion.nav>
@@ -97,39 +131,68 @@ export default function Navbar({ activeSection }) {
       {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'tween', duration: 0.3 }}
-            className="fixed inset-0 z-40 lg:hidden"
-          >
-            <div className="absolute inset-0 bg-primary/95 backdrop-blur-md" />
-            <div className="relative h-full pt-24 px-6">
-              <div className="flex flex-col gap-4">
-                {navLinks.map((link, index) => (
-                  <motion.a
-                    key={link.name}
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className={`text-xl font-semibold py-4 px-6 rounded-xl transition-all duration-200 ${
-                      activeSection === link.href.replace('#', '')
-                        ? 'text-accent bg-accent/20'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {link.name}
-                  </motion.a>
-                ))}
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 lg:hidden"
+              style={{ background: 'rgba(10,15,30,0.95)', backdropFilter: 'blur(24px)' }}
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="fixed top-0 right-0 bottom-0 z-50 w-80 lg:hidden flex flex-col pt-24 px-6 pb-8"
+              style={{
+                background: 'rgba(13, 20, 36, 0.98)',
+                borderLeft: '1px solid rgba(99,102,241,0.15)',
+              }}
+            >
+              <div className="flex flex-col gap-2">
+                {navLinks.map((link, i) => {
+                  const isActive = activeSection === link.href.replace('#', '')
+                  return (
+                    <motion.a
+                      key={link.name}
+                      href={link.href}
+                      onClick={(e) => handleNavClick(e, link.href)}
+                      initial={{ opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.07 }}
+                      className={`flex items-center gap-3 px-5 py-4 rounded-xl font-semibold text-base transition-all duration-200 ${
+                        isActive
+                          ? 'text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                      style={
+                        isActive
+                          ? { background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }
+                          : { border: '1px solid transparent' }
+                      }
+                    >
+                      <span className="text-xs font-mono text-indigo-500">0{i + 1}</span>
+                      {link.name}
+                    </motion.a>
+                  )
+                })}
               </div>
-            </div>
-          </motion.div>
+              <motion.a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, '#contact')}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.45 }}
+                className="btn-primary mt-8 text-center justify-center"
+              >
+                Contact Me
+              </motion.a>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>
   )
 }
-
