@@ -1,135 +1,118 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Briefcase } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import Logo from './Logo'
+import { ease } from './Motion'
+import { person, sections } from '../data'
 
-const navLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Services', href: '#services' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Contact', href: '#contact' },
-]
+const half = sections.length / 2
 
-export default function Navbar({ activeSection }) {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+function Links({ items, active }) {
+  return (
+    <div className="nav-side">
+      {items.map((s) => {
+        const label = s.id === 'contact' ? 'Contact Me' : s.name
+        return (
+          <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined}>
+            {/* The gold copy of the label rolls up on hover */}
+            <span className="roll" data-label={label}><span>{label}</span></span>
+          </a>
+        )
+      })}
+    </div>
+  )
+}
+
+export default function Navbar({ active }) {
+  const [open, setOpen] = useState(false)
+  const [atTop, setAtTop] = useState(() => window.scrollY < 40)
+  const [hidden, setHidden] = useState(false)
+  const { scrollY, scrollYProgress } = useScroll()
+
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const moved = y - (scrollY.getPrevious() ?? 0)
+    setAtTop(y < 40)
+    // Ignore tiny movements so the bar doesn't flicker.
+    if (y < 160) setHidden(false)
+    else if (Math.abs(moved) > 3) setHidden(moved > 0)
+  })
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const wide = window.matchMedia('(min-width: 901px)')
+    const close = () => setOpen(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    wide.addEventListener('change', close)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', close)
     }
+  }, [open])
 
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const handleNavClick = (e, href) => {
-    e.preventDefault()
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-    setIsMobileMenuOpen(false)
-  }
+  const state = [atTop && !open && 'nav-top', hidden && !open && 'nav-hidden'].filter(Boolean).join(' ')
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-lg'
-            : 'bg-transparent'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <motion.a
-              href="#home"
-              onClick={(e) => handleNavClick(e, '#home')}
-              className="flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <div className={`p-2 rounded-lg ${isScrolled ? 'bg-accent' : 'bg-white/20'}`}>
-                <Briefcase className={`w-6 h-6 ${isScrolled ? 'text-white' : 'text-accent'}`} />
-              </div>
-              <span className={`text-xl font-bold ${isScrolled ? 'text-primary' : 'text-white'}`}>
-                Dharshan V
-              </span>
-            </motion.a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                    activeSection === link.href.replace('#', '')
-                      ? 'text-accent bg-accent/10'
-                      : isScrolled
-                      ? 'text-text-secondary hover:text-primary hover:bg-gray-100'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  {link.name}
-                </a>
-              ))}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`lg:hidden p-2 rounded-lg ${isScrolled ? 'text-primary' : 'text-white'}`}
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'tween', duration: 0.3 }}
-            className="fixed inset-0 z-40 lg:hidden"
+      <header className={`nav ${state}`} onFocus={() => setHidden(false)}>
+        <nav className="nav-row" aria-label="Main">
+          <Links items={sections.slice(0, half)} active={active} />
+          <a href="#home" className="crest" aria-label={`${person.name}, back to top`} onClick={() => setOpen(false)}>
+            <Logo />
+            <span>{person.name}</span>
+          </a>
+          <Links items={sections.slice(half)} active={active} />
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={open}
+            aria-controls="menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen(!open)}
           >
-            <div className="absolute inset-0 bg-primary/95 backdrop-blur-md" />
-            <div className="relative h-full pt-24 px-6">
-              <div className="flex flex-col gap-4">
-                {navLinks.map((link, index) => (
-                  <motion.a
-                    key={link.name}
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className={`text-xl font-semibold py-4 px-6 rounded-xl transition-all duration-200 ${
-                      activeSection === link.href.replace('#', '')
-                        ? 'text-accent bg-accent/20'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {link.name}
-                  </motion.a>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+            <i /><i />
+          </button>
+        </nav>
+        <motion.div className="nav-progress" style={{ scaleX: scrollYProgress }} />
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="menu"
+            className="menu"
+            aria-label="Mobile"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <Logo className="menu-mark" />
+            {sections.map((s, i) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                className="mask"
+                aria-current={active === s.id ? 'true' : undefined}
+                onClick={() => {
+                  // Unlock before the browser follows the anchor.
+                  document.body.style.overflow = ''
+                  setOpen(false)
+                }}
+              >
+                <motion.span
+                  initial={{ y: '115%' }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.3 + i * 0.06, ease }}
+                >
+                  {s.name}
+                </motion.span>
+              </a>
+            ))}
+          </motion.nav>
         )}
       </AnimatePresence>
     </>
   )
 }
-

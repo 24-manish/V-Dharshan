@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet'
+import { MotionConfig } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -8,64 +9,38 @@ import Experience from './components/Experience'
 import Skills from './components/Skills'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import { sections } from './data'
 
-function App() {
-  const [activeSection, setActiveSection] = useState('home')
+export default function App() {
+  const [active, setActive] = useState('home')
 
   useEffect(() => {
-    const handleScroll = () => {
-const sections = ['home', 'about', 'services', 'experience', 'skills', 'contact']
-      
-      for (const section of sections) {
-        const element = document.getElementById(section)
-        if (element) {
-          const rect = element.getBoundingClientRect()
-          if (rect.top <= 150 && rect.bottom >= 150) {
-            setActiveSection(section)
-            break
-          }
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    // A section is active while it crosses a line 40% down the screen.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-40% 0px -60% 0px' }
+    )
+    sections.forEach((s) => io.observe(document.getElementById(s.id)))
+    return () => io.disconnect()
   }, [])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Helmet>
-        <title>Dharshan V - CA Final Candidate | Audit, Taxation & Financial Advisory</title>
-        <meta name="description" content="Dharshan V - CA Final Candidate offering Professional Audit, Taxation & Financial Advisory Services in Bengaluru, India" />
+        <title>Dharshan V — CA Final Candidate | Audit, Taxation & Financial Advisory</title>
+        <meta name="description" content="Dharshan V — CA Final Candidate offering professional Audit, Taxation & Financial Advisory Services in Bengaluru, India." />
+        <meta name="theme-color" content="#0d1b31" />
       </Helmet>
-      
-      <div className="min-h-screen bg-background overflow-x-hidden">
-        <Navbar activeSection={activeSection} />
-        <main className="overflow-x-hidden">
-          <section id="home">
-            <Hero />
-          </section>
-          <section id="about">
-            <About />
-          </section>
-          <section id="services">
-            <Services />
-          </section>
-          <section id="experience">
-            <Experience />
-          </section>
-          <section id="skills">
-            <Skills />
-          </section>
-          <section id="contact">
-            <Contact />
-          </section>
-        </main>
-        <Footer />
-      </div>
-    </>
+      <Navbar active={active} />
+      <main>
+        <Hero />
+        <About />
+        <Services />
+        <Experience />
+        <Skills />
+        <Contact />
+      </main>
+      <Footer />
+    </MotionConfig>
   )
 }
-
-export default App
-
