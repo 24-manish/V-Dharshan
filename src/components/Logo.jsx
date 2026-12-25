@@ -1,0 +1,14 @@
+// Vector tracing of public/logo.png, in the PNG's own pixel coordinates.
+export const D_PATH =
+  'M154 143H346C500 143 605 245 605 379C605 440 582 497 545 537L515 472C527 443 532 412 532 379C532 250 468 162 340 162C315 162 290 163 271 166V552C271 590 300 596 343 596C385 596 420 585 446 568L458 594C428 607 392 614 350 614H154V603C185 602 204 588 204 552V205C204 170 185 155 154 154Z'
+export const V_PATH =
+  'M310 285H471V296C436 297 424 320 441 355L579 661L705 365C720 325 712 297 671 296V285H796V296C765 298 745 320 727 360L564 747H546L371 350C355 315 338 297 310 296Z'
+
+export default function Logo({ className }) {
+  return (
+    <svg className={className} viewBox="150 139 650 612" aria-hidden="true">
+      <path d={D_PATH} fill="currentColor" />
+      <path d={V_PATH} fill="var(--gold)" />
+    </svg>
+  )
+}
